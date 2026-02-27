@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<section name="java.lang.Class">
+		<item key="replaceBarOpen" value="false"/>
+		<list key="findhistory">
+			<item value="#"/>
+			<item value="throw"/>
+			<item value="app"/>
+			<item value="entity"/>
+			<item value="campaign Not Found"/>
+			<item value="runtime"/>
+			<item value="Delete"/>
+			<item value="CampaignEntity campaign"/>
+		</list>
+		<list key="replacehistory">
+		</list>
+	</section>
+</section>

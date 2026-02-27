@@ -1,0 +1,175 @@
+package com.example.demo.services;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.demo.dto.CampaignResponseDTO;
+import com.example.demo.entity.CampaignApplicationEntity;
+import com.example.demo.entity.CampaignEntity;
+import com.example.demo.exception.ResourceNotFoundException;
+import com.example.demo.exception.UnauthorizedException;
+import com.example.demo.repository.CampaignApplicationRepository;
+import com.example.demo.repository.CampaignRepository;
+
+@Service
+public class BrandService {
+
+    @Autowired
+    private CampaignRepository campaignRepository;
+
+    @Autowired
+    private CampaignApplicationRepository applicationRepository;
+
+    // 🔹 Create Campaign
+    public void createCampaign(CampaignEntity campaign, String brandEmail) {
+        campaign.setStatus("ACTIVE");
+        campaign.setBrandEmail(brandEmail);
+        campaignRepository.save(campaign);
+    }
+
+    // 🔹 Get Brand Campaigns (DTO)
+    public List<CampaignResponseDTO> getBrandCampaigns(String email) {
+
+        List<CampaignEntity> campaigns =
+                campaignRepository.findByBrandEmail(email);
+
+        return campaigns.stream()
+                .map(c -> new CampaignResponseDTO(
+                        c.getId(),
+                        c.getTitle(),
+                        c.getDescription(),
+                        c.getBudget(),
+                        c.getStatus()
+                ))
+                .toList();
+    }
+
+    // 🔹 View Applicants
+    public List<CampaignApplicationEntity> getApplicants(Long campaignId) {
+        return applicationRepository.findByCampaignId(campaignId);
+    }
+
+    // 🔹 Approve Application
+    public void approveApplication(Long id, String brandEmail) {
+
+        CampaignApplicationEntity application =
+                applicationRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Application Not Found"));
+
+        CampaignEntity campaign =
+                campaignRepository.findById(application.getCampaignId())
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Campaign Not Found"));
+
+        if (!campaign.getBrandEmail().equals(brandEmail)) {
+            throw new UnauthorizedException("You are not allowed to approve this application");
+        }
+
+        application.setStatus("APPROVED");
+        applicationRepository.save(application);
+    }
+
+    // 🔹 Reject Application
+    public void rejectApplication(Long id, String brandEmail) {
+
+        CampaignApplicationEntity application =
+                applicationRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Application Not Found"));
+
+        CampaignEntity campaign =
+                campaignRepository.findById(application.getCampaignId())
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Campaign Not Found"));
+
+        if (!campaign.getBrandEmail().equals(brandEmail)) {
+            throw new UnauthorizedException("You are not allowed to reject this application");
+        }
+
+        application.setStatus("REJECTED");
+        applicationRepository.save(application);
+    }
+
+    // 🔹 Close Campaign
+    public void closeCampaign(Long id, String brandEmail) {
+
+        CampaignEntity campaign =
+                campaignRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Campaign Not Found"));
+
+        if (!campaign.getBrandEmail().equals(brandEmail)) {
+            throw new UnauthorizedException("You are not allowed to close this campaign");
+        }
+
+        campaign.setStatus("CLOSED");
+        campaignRepository.save(campaign);
+    }
+
+    // 🔹 Delete Campaign
+    public void deleteCampaign(Long id, String brandEmail) {
+
+        CampaignEntity campaign =
+                campaignRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Campaign Not Found"));
+
+        if (!campaign.getBrandEmail().equals(brandEmail)) {
+            throw new UnauthorizedException("You are not allowed to delete this campaign");
+        }
+
+        campaignRepository.delete(campaign);
+    }
+
+    // 🔥 CORRECTED DASHBOARD LOGIC
+    public Map<String, Long> getDashboard(String brandEmail) {
+
+        // 1️⃣ Get brand campaigns
+        List<CampaignEntity> campaigns =
+                campaignRepository.findByBrandEmail(brandEmail);
+
+        List<Long> campaignIds =
+                campaigns.stream()
+                        .map(CampaignEntity::getId)
+                        .toList();
+
+        long totalCampaigns = campaigns.size();
+
+        long activeCampaigns =
+                campaigns.stream()
+                        .filter(c -> "ACTIVE".equals(c.getStatus()))
+                        .count();
+
+        long totalApplications = 0;
+        long approved = 0;
+        long rejected = 0;
+
+        if (!campaignIds.isEmpty()) {
+            totalApplications =
+                    applicationRepository.countByCampaignIdIn(campaignIds);
+
+            approved =
+                    applicationRepository.countByCampaignIdInAndStatus(
+                            campaignIds, "APPROVED");
+
+            rejected =
+                    applicationRepository.countByCampaignIdInAndStatus(
+                            campaignIds, "REJECTED");
+        }
+
+        Map<String, Long> dashboard = new HashMap<>();
+
+        dashboard.put("Total Campaigns", totalCampaigns);
+        dashboard.put("Active Campaigns", activeCampaigns);
+        dashboard.put("Total Applications", totalApplications);
+        dashboard.put("Approved", approved);
+        dashboard.put("Rejected", rejected);
+
+        return dashboard;
+    }
+}

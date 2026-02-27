@@ -1,0 +1,265 @@
+email  : three@
+pass  : 123456789
+
+
+To create role based access -user -admin - brand same process for 3 
+-----------------------------------------------
+http://localhost:8080/admin/dashboard
+
+in postman
+	-enter email and password and Enter Done .Success msg display 
+	
+	
+	
+	
+	
+********************************************
+
+ 🔐 1️⃣ AUTHENTICATION (Basic Auth)
+
+ 🔹 Register User
+
+```
+POST http://localhost:8080/register
+```
+
+Body:
+
+```json
+{
+  "name": "Rajesh",
+  "email": "rajesh@gmail.com",
+  "password": "12345678"
+}
+```
+
+👉 Default role = `ROLE_USER`
+
+---
+
+ 🔹 Assign Role (From DB)
+
+In MySQL:
+
+```sql
+UPDATE register SET role = 'ROLE_ADMIN' WHERE email='admin@gmail.com';
+UPDATE register SET role = 'ROLE_BRAND' WHERE email='brand@gmail.com';
+UPDATE register SET role = 'ROLE_USER' WHERE email='user@gmail.com';
+```
+
+---
+
+ 🔹 Login (Basic Auth)
+
+In Postman:
+
+* Go to Authorization tab
+* Select Basic Auth
+* Enter Email + Password
+
+---
+
+ 👤 2️⃣ USER (Influencer) ENDPOINTS
+
+Base URL:
+
+```
+/user
+```
+
+---
+
+ 🔹 View Active Campaigns (Pagination)
+
+```
+GET http://localhost:8080/user/active-campaigns?page=0&size=5
+```
+
+---
+
+ 🔹 Apply to Campaign
+
+```
+POST http://localhost:8080/user/apply/{campaignId}
+```
+
+Example:
+
+```
+POST http://localhost:8080/user/apply/3
+```
+
+---
+
+ 🔹 Influencer Dashboard
+
+```
+GET http://localhost:8080/user/dashboard
+```
+
+Shows:
+
+* Total Applications
+* Approved
+* Rejected
+* Pending
+
+---
+
+ 🏢 3️⃣ BRAND ENDPOINTS
+
+Base URL:
+
+```
+/brand
+```
+
+---
+
+ 🔹 Create Campaign
+
+```
+POST http://localhost:8080/brand/campaign
+```
+
+Body:
+
+```json
+{
+  "title": "Instagram Promo",
+  "description": "Promote fashion brand",
+  "budget": 5000
+}
+```
+
+---
+
+ 🔹 View My Campaigns
+
+```
+GET http://localhost:8080/brand/campaigns
+```
+
+---
+
+ 🔹 View Applicants
+
+```
+GET http://localhost:8080/brand/applicants/{campaignId}
+```
+
+---
+
+ 🔹 Approve Application
+
+```
+PUT http://localhost:8080/brand/application/{id}/approve
+```
+
+---
+
+ 🔹 Reject Application
+
+```
+PUT http://localhost:8080/brand/application/{id}/reject
+```
+
+---
+
+ 🔹 Close Campaign
+
+```
+PUT http://localhost:8080/brand/campaign/{id}/close
+```
+
+---
+
+ 🔹 Delete Campaign
+
+```
+DELETE http://localhost:8080/brand/campaign/{id}
+```
+
+---
+
+ 🔹 Brand Dashboard
+
+```
+GET http://localhost:8080/brand/dashboard
+```
+
+---
+
+ 👑 4️⃣ ADMIN ENDPOINTS
+
+Base URL:
+
+```
+/admin
+```
+
+---
+
+ 🔹 View All Users
+
+```
+GET http://localhost:8080/admin/users
+```
+
+---
+
+ 🔹 View All Campaigns
+
+```
+GET http://localhost:8080/admin/campaigns
+```
+
+---
+
+ 🔹 View All Applications
+
+```
+GET http://localhost:8080/admin/applications
+```
+
+---
+
+ 🔹 Delete Any Campaign
+
+```
+DELETE http://localhost:8080/admin/campaign/{id}
+```
+
+---
+
+ 🔹 Delete Any User
+
+
+DELETE http://localhost:8080/admin/user/{id}
+
+
+---
+
+ 🔹 Admin Dashboard
+
+```
+GET http://localhost:8080/admin/dashboard
+```
+
+---
+
+ 👑 5 sort and filter ENDPOINTS
+ 🔹 Filter by Budget
+ 
+GET /user/active-campaigns?minBudget=1000&maxBudget=10000
+
+🔹 Search by Title
+GET /user/active-campaigns?search=promo
+
+🔹 Sort by Budget Descending
+GET /user/active-campaigns?sortBy=budget&direction=desc
+
+🔹 Combine Everything
+
+GET /user/active-campaigns?page=0&size=3&minBudget=1000&maxBudget=20000&sortBy=budget&direction=desc
+ 
